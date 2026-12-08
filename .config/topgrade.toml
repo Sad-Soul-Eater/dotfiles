@@ -9,9 +9,11 @@ disable = [
     "tailscale",
     "colima",
     "pip3",
+    "github_cli_skills",
+    "github_cli_extensions",
+    "self_update",
 ]
 allow_root = false
-no_self_update = true
 
 [brew]
 greedy_cask = true
