@@ -158,8 +158,6 @@ zinit depth'1' wait'0b' lucid light-mode for \
     @zdharma-continuum/history-search-multi-word \
   id-as'forgit' \
     @wfxr/forgit \
-  id-as'zsh-you-should-use' \
-    @MichaelAquilina/zsh-you-should-use \
   id-as'fzf-tab' \
     @Aloxaf/fzf-tab
 
