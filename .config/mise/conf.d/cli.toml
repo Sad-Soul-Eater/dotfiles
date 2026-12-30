@@ -35,10 +35,12 @@ kubeseal = "latest"
 talosctl = "latest"
 helm = "latest"
 
+# IaC
 terraform = "latest"
 terragrunt = "latest"
 opentofu = "latest"
 
+# Secrets
 age = "latest"
 sops = "latest"
 
