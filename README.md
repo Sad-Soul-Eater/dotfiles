@@ -1,9 +1,21 @@
 # Dotfiles
 
-Personal shell and CLI configuration managed with [GNU Stow](https://www.gnu.org/software/stow/),
-[mise](https://mise.jdx.dev/), and [Zinit](https://github.com/zdharma-continuum/zinit). Built for macOS and Linux.
-
-https://github.com/user-attachments/assets/f43b5fc7-d80b-42b1-a801-5d525c5d7b52
+<table>
+  <tr>
+    <td>
+      Personal shell and CLI configuration managed with
+      <a href="https://www.gnu.org/software/stow/">GNU Stow</a>,
+      <a href="https://mise.jdx.dev/">mise</a>, and
+      <a href="https://github.com/zdharma-continuum/zinit">Zinit</a>.
+      Built for macOS and Linux.
+    </td>
+    <td>
+      <a href="https://asciinema.org/a/1277524">
+        <img src="https://github.com/user-attachments/assets/0268bdfd-8c64-4921-a069-3eca065c98d5" alt="Installation demo" width="500">
+      </a>
+    </td>
+  </tr>
+</table>
 
 ## Stack
 
