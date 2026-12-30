@@ -31,7 +31,6 @@ sofka = "latest"
 kubectl = "latest"
 krew = "latest"
 kubecolor = "latest"
-kubeseal = "latest"
 talosctl = "latest"
 helm = "latest"
 

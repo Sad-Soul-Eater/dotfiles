@@ -99,13 +99,15 @@ if [[ -r "$_ZSHRC_GCLOUD_COMPLETION_FILE" ]]; then
 fi
 
 # Cache by resolved executable so mise upgrades and downgrades select matching scripts.
-_zsh_init() {
-  local cmd=$1
-  (( $+commands[$cmd] )) || return 0
+_ZSHRC_FILE=${${(%):-%x}:a}
+_zsh_cache() {
+  local script=$1 cmd=$2
+  shift 2
+  (( $+commands[$cmd] )) || return 1
   local exe=${commands[$cmd]:A}
   local dir=${XDG_CACHE_HOME:-$HOME/.cache}/zsh$exe
-  local file=$dir/init.zsh
-  if [[ ! -s $file || $exe -nt $file ]]; then
+  local file=$dir/$script
+  if [[ ! -s $file || $exe -nt $file || $_ZSHRC_FILE -nt $file ]]; then
     mkdir -p "$dir" || return
     local tmp=$file.$$
     command "$@" >| "$tmp" && [[ -s $tmp ]] && mv -f "$tmp" "$file" || {
@@ -114,32 +116,73 @@ _zsh_init() {
     }
     zcompile "$file"
   fi
-  source "$file"
+  REPLY=$file
+}
+
+_zsh_init() {
+  local REPLY
+  # Split the generator into arguments without evaluating it as shell code.
+  _zsh_cache init.zsh "$1" "${(@Q)${(z)2}}" && source "$REPLY"
+}
+
+# Register a program and its generator command without running it until first Tab.
+_zsh_complete() {
+  compdef -pe "_zsh_load_completion ${3:--z} $2" "$1"
+}
+
+# Zsh sets $service to the completion target, which can differ from the generator.
+_zsh_load_completion() {
+  local REPLY cmd=$service fn=_$service mode=$1
+  shift
+  _zsh_cache "$fn" "$cmd" "$@" || return 1
+  (( $+functions[$fn] )) && unfunction "$fn"
+  autoload -U "$mode" "$REPLY"
+  _compskip=all
+  "$fn"
+  local ret=$?
+  # Keep a private copy because mise can replace the original on cd.
+  functions -c "$fn" "_dotfiles$fn"
+  compdef -pe "_compskip=all; _dotfiles$fn" "$cmd"
+  return $ret
 }
 
 _init_programs() {
-  _zsh_init mise completion zsh
-  _zsh_init fzf --zsh
-  _zsh_init atuin init zsh
-  _zsh_init direnv hook zsh
-  _zsh_init sofka completion zsh
+  # Load fzf first so Atuin owns Ctrl-R.
+  _zsh_init fzf 'fzf --zsh'
+  _zsh_init atuin 'atuin init zsh'
+  _zsh_init direnv 'direnv hook zsh'
+  _zsh_init zoxide 'zoxide init zsh --cmd cd'
 
-  if (( $+commands[zoxide] )); then
-    _zsh_init zoxide init zsh && alias cd=z
-  fi
+  _zsh_init sofka 'sofka completion zsh'
 
-  # kubecolor forwards kubectl's script. Rename its functions on first completion.
-  if (( $+commands[kubectl] && $+commands[kubecolor] )); then
-    _load_kubecolor() {
-      local script
-      script=$(command kubecolor completion zsh) || return
-      eval "${script//kubectl/kubecolor}"
-      _kubecolor "$@"
-    }
-    compdef _load_kubecolor kubecolor
-  fi
+  # These completions stay loaded until the next shell, even across project changes.
+  _zsh_complete mise 'mise completion zsh'
 
-  unfunction _mise_activate _zsh_init _init_programs
+  _zsh_complete atuin 'atuin gen-completions --shell zsh'
+  _zsh_complete f2 'mise completion zsh --tool f2'
+  _zsh_complete bat 'bat --completion zsh'
+  _zsh_complete fd 'fd --gen-completions zsh'
+  _zsh_complete lsd 'mise completion zsh --tool lsd'
+  _zsh_complete rg 'rg --generate complete-zsh'
+  _zsh_complete sd 'mise completion zsh --tool sd'
+
+  _zsh_complete delta 'delta --generate-completion zsh'
+  _zsh_complete gh 'gh completion -s zsh'
+  # LazyGit registers its function without invoking it. Use ksh-style autoload.
+  _zsh_complete lazygit 'lazygit completion zsh' -k
+
+  _zsh_complete cilium 'cilium completion zsh'
+  _zsh_complete k9s 'k9s completion zsh'
+  _zsh_complete kubectl 'kubectl completion zsh'
+  # Use kubectl's cached script; it asks $words[1] for candidates.
+  compdef '_dispatch kubectl kubectl' kubecolor
+  _zsh_complete talosctl 'talosctl completion zsh'
+  _zsh_complete helm 'helm completion zsh'
+
+  _zsh_complete tofu 'tofu completion zsh'
+  _zsh_complete topgrade 'topgrade --gen-completion zsh'
+
+  unfunction _mise_activate _zsh_init _zsh_complete _init_programs
 }
 
 zinit wait'0a' lucid light-mode as'null' for \
