@@ -20,6 +20,7 @@ yq = "latest"
 jq = "latest"
 
 # Git
+github-cli = "latest"
 delta = "latest"
 lazygit = "latest"
 
@@ -32,16 +33,21 @@ krew = "latest"
 kubecolor = "latest"
 kubeseal = "latest"
 talosctl = "latest"
+helm = "latest"
 
 terraform = "latest"
 terragrunt = "latest"
 opentofu = "latest"
+
+age = "latest"
+sops = "latest"
 
 # Python
 uv = "latest"
 
 # System
 topgrade = "latest"
+fastfetch = "latest"
 
 [completions]
 f2 = { files.zsh = "scripts/completions/f2.zsh" }
