@@ -247,10 +247,8 @@ zstyle ':completion:*' rehash true
 
 setopt interactive_comments
 
-# Update Zinit plugins, then prune dead completion symlinks + rebuild the dump
+# Update Zinit plugins and restart Zsh
 zup() {
   zinit update --all "$@"
-  zinit cclear            # remove stray/broken completion symlinks
-  rm -f ~/.zcompdump*     # force compinit to rebuild on reload
-  exec zsh                # clean fpath + fresh dump in one shot
+  exec zsh
 }

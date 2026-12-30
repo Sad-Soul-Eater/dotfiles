@@ -129,8 +129,7 @@ if you prefer switching to Starship in `.zshrc`.
 
 - **Everything at once**: run `topgrade` (configured in [`.config/topgrade.toml`](.config/topgrade.toml) to update
   Homebrew casks greedily and Zinit plugins, while skipping noisy/unwanted steps).
-- **Zsh plugins & completions**: run `zup` (updates all Zinit plugins, prunes broken completion symlinks, clears
-  `~/.zcompdump*`, and restarts Zsh).
+- **Zsh plugins**: run `zup` to update all Zinit plugins and restart Zsh.
 - **CLI tools**: run `mise upgrade` (`mise` itself auto-updates via `self_update.auto = true`).
 - **Uninstall symlinks**:
 
