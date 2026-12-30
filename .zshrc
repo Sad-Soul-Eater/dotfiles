@@ -113,6 +113,7 @@ _init_programs() {
   _zsh_init fzf --zsh
   _zsh_init atuin init zsh
   _zsh_init direnv hook zsh
+  _zsh_init sofka completion zsh
 
   if (( $+commands[zoxide] )); then
     _zsh_init zoxide init zsh && alias cd=z

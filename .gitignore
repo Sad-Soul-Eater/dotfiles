@@ -1,6 +1,8 @@
 /.vscode
 /.idea
+.DS_Store
 
 /.config/psd/.psd.conf
+/.config/sofka/clusters
 
 /.zsh/secrets.zsh
