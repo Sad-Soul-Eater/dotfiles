@@ -50,17 +50,11 @@ fi
 # Oh My Zsh libs
 # https://github.com/ohmyzsh/ohmyzsh/tree/master/lib
 zinit light-mode for \
-  OMZL::clipboard.zsh \
   OMZL::completion.zsh \
-  OMZL::correction.zsh \
   OMZL::directories.zsh \
-  OMZL::functions.zsh \
   OMZL::git.zsh \
-  OMZL::grep.zsh \
   OMZL::history.zsh \
-  OMZL::key-bindings.zsh \
-  OMZL::spectrum.zsh \
-  OMZL::termsupport.zsh
+  OMZL::key-bindings.zsh
 
 # Initialize completions before mise registers its tool-specific loaders.
 zinit depth'1' lucid light-mode for \
@@ -146,18 +140,11 @@ zinit wait'0a' lucid light-mode for \
 # Oh My Zsh plugins
 # https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins
 zinit wait'0b' lucid light-mode for \
-  OMZP::colored-man-pages \
-  OMZP::extract \
   OMZP::git \
   OMZP::sudo \
   OMZP::systemd
 
 zinit depth'1' wait'0b' lucid light-mode for \
-  id-as'history-search-multi-word' \
-    if'[[ -z "$commands[atuin]" ]]' \
-    @zdharma-continuum/history-search-multi-word \
-  id-as'forgit' \
-    @wfxr/forgit \
   id-as'fzf-tab' \
     @Aloxaf/fzf-tab
 
