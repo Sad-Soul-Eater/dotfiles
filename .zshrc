@@ -66,12 +66,11 @@ zinit light-mode for \
   OMZL::history.zsh \
   OMZL::key-bindings.zsh
 
-# Initialize completions before mise registers its tool-specific loaders.
+# Use the plugin's native fpath before mise registers its tool-specific loaders.
 zinit depth'1' lucid light-mode for \
   id-as'zsh-completions' \
-    blockf \
-    atpull'zinit creinstall -q .' \
-    atinit'zicompinit; zicdreplay' \
+    nocompletions \
+    atload'zicompinit; zicdreplay' \
     @zsh-users/zsh-completions
 
 _mise_activate() {
