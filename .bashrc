@@ -33,7 +33,7 @@ if command -v mise >/dev/null 2>&1; then
   if [[ $- == *i* ]]; then
     eval "$(mise activate bash)"
   else
-    _path_prepend "${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims"
+    eval "$(mise activate bash --shims)"
   fi
 fi
 
