@@ -86,7 +86,7 @@ _mise_activate() {
   eval "$(mise activate zsh)"
 }
 
-zinit lucid light-mode nocd for \
+zinit lucid light-mode nocd as'null' for \
   id-as'mise-activate' \
     has'mise' \
     atload'_mise_activate' \
@@ -143,7 +143,7 @@ _init_programs() {
   unfunction _mise_activate _zsh_init _init_programs
 }
 
-zinit wait'0a' lucid light-mode for \
+zinit wait'0a' lucid light-mode as'null' for \
   id-as'system-inits' \
     atinit'_init_programs' \
     @zdharma-continuum/null
