@@ -27,7 +27,10 @@ zinit depth"1" lucid light-mode for \
     if'[[ "$LC_TERMINAL" == "iTerm2" ]]' \
     @gnachman/iTerm2-shell-integration
 
-# Prompt
+# zinit lucid light-mode from'gh-r' as'command' bpick'starship-*.tar.gz' pick'starship' nocd for \
+#   atload'eval "$(starship init zsh)"' \
+#   @starship/starship
+
 for prompt_config in "$HOME/.zsh/powerlevel10k-generated.zsh" "$HOME/.zsh/powerlevel10k-settings.zsh"; do
   zinit ice link light-mode
   if [[ -r "$prompt_config" ]]; then
@@ -36,6 +39,13 @@ for prompt_config in "$HOME/.zsh/powerlevel10k-generated.zsh" "$HOME/.zsh/powerl
     zinit snippet "https://raw.githubusercontent.com/Sad-Soul-Eater/dotfiles/master/.zsh/${prompt_config:t}"
   fi
 done
+
+# Match Powerlevel10k's prebuilt daemon pin in gitstatus/install.info.
+zinit lucid light-mode from'gh-r' ver'v1.5.4' bpick'gitstatusd-*.tar.gz' as'null' for \
+  id-as'gitstatusd' \
+    @romkatv/gitstatus
+export GITSTATUS_CACHE_DIR="${ZINIT[PLUGINS_DIR]}/gitstatusd"
+export GITSTATUS_AUTO_INSTALL=0
 
 zinit depth'1' nocd light-mode for \
   id-as'powerlevel10k' \

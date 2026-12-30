@@ -4,5 +4,6 @@
 
 /.config/psd/.psd.conf
 /.config/sofka/clusters
+/.config/htop/htop_history
 
 /.zsh/secrets.zsh

@@ -1,219 +1,155 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# Keep the context line left-aligned, without a fill or a right prompt.
 format = """
-$all\
-$fill \
-$time\
+($username$hostname )\
+$directory\
+$git_branch\
+$git_commit\
+$git_state\
+$git_status\
+$direnv\
+$python\
+$conda\
+$kubernetes\
+$terraform\
+$aws\
+$azure\
+$gcloud\
+$nix_shell\
+$status\
+$cmd_duration\
+$jobs\
 $line_break\
-$character\
-"""
+$character"""
 
 add_newline = true
-continuation_prompt = "[∙](bold green) "
+continuation_prompt = "[∙](76) "
+
+[username]
+format = "[$user]($style)"
+style_user = "180"
+style_root = "bold 178"
+
+[hostname]
+format = "[@$hostname]($style)"
+style = "180"
 
 [directory]
-read_only = " 󰌾"
+style = "31"
+repo_root_style = "bold 39"
+before_repo_root_style = "103"
+read_only = " "
+read_only_style = "31"
 truncation_length = 4
 truncate_to_repo = false
+fish_style_pwd_dir_length = 1
 
-[fill]
-symbol = "·"
-style = "gray"
+[git_branch]
+format = "[$branch(:$remote_branch)]($style) "
+style = "76"
+truncation_length = 32
+
+[git_commit]
+format = "[@$hash( $tag)]($style) "
+style = "76"
+commit_hash_length = 8
+tag_disabled = false
+tag_symbol = "#"
+
+[git_state]
+format = "[$state( $progress_current/$progress_total)]($style) "
+style = "196"
+
+[git_status]
+use_git_executable = true
+format = "$ahead_behind$stashed$conflicted$staged$renamed$modified$deleted$untracked"
+ahead = "[⇡${count} ](76)"
+behind = "[⇣${count} ](76)"
+diverged = "[⇣${behind_count}⇡${ahead_count} ](76)"
+stashed = "[*${count} ](76)"
+conflicted = "[~${count} ](196)"
+staged = "[+${count} ](178)"
+renamed = "[»${count} ](178)"
+modified = "[!${count} ](178)"
+deleted = "[✘${count} ](178)"
+untracked = "[?${count} ](39)"
 
 [direnv]
 disabled = false
-
-[time]
-disabled = false
-format = "[$time]($style)"
-
-[git_branch]
-symbol = " "
-format = "[$symbol$branch(:$remote_branch)]($style) "
-
-[git_status]
-format = "([$all_status$ahead_behind]($style))"
-ahead = "⇡${count} "
-behind = "⇣${count} "
-conflicted = "=${count} "
-deleted = "✘${count} "
-diverged = "⇕⇡${ahead_count}⇣${behind_count} "
-modified = "!${count} "
-renamed = "»${count} "
-staged = "+${count} "
-stashed = "\\$${count} "
-untracked = "?${count} "
-
-# My Symbols
-
-[character]
-success_symbol = "[▶](bold green)"
-error_symbol = "[▶](bold red)"
-
-[kubernetes]
-symbol = "󱃾 "
-
-[terraform]
-symbol = "󱁢 "
-
-# Nerd Font Symbols Preset
-# https://starship.rs/presets/nerd-font
-
-[aws]
-symbol = "  "
-
-[buf]
-symbol = " "
-
-[c]
-symbol = " "
-
-[conda]
-symbol = " "
-
-[crystal]
-symbol = " "
-
-[dart]
-symbol = " "
-
-[docker_context]
-symbol = " "
-
-[elixir]
-symbol = " "
-
-[elm]
-symbol = " "
-
-[fennel]
-symbol = " "
-
-[fossil_branch]
-symbol = " "
-
-[golang]
-symbol = " "
-
-[guix_shell]
-symbol = " "
-
-[haskell]
-symbol = " "
-
-[haxe]
-symbol = " "
-
-[hg_branch]
-symbol = " "
-
-[hostname]
-ssh_symbol = " "
-
-[java]
-symbol = " "
-
-[julia]
-symbol = " "
-
-[kotlin]
-symbol = " "
-
-[lua]
-symbol = " "
-
-[memory_usage]
-symbol = "󰍛 "
-
-[meson]
-symbol = "󰔷 "
-
-[nim]
-symbol = "󰆥 "
-
-[nix_shell]
-symbol = " "
-
-[nodejs]
-symbol = " "
-
-[ocaml]
-symbol = " "
-
-[os.symbols]
-Alpaquita = " "
-Alpine = " "
-AlmaLinux = " "
-Amazon = " "
-Android = " "
-Arch = " "
-Artix = " "
-CentOS = " "
-Debian = " "
-DragonFly = " "
-Emscripten = " "
-EndeavourOS = " "
-Fedora = " "
-FreeBSD = " "
-Garuda = "󰛓 "
-Gentoo = " "
-HardenedBSD = "󰞌 "
-Illumos = "󰈸 "
-Kali = " "
-Linux = " "
-Mabox = " "
-Macos = " "
-Manjaro = " "
-Mariner = " "
-MidnightBSD = " "
-Mint = " "
-NetBSD = " "
-NixOS = " "
-OpenBSD = "󰈺 "
-openSUSE = " "
-OracleLinux = "󰌷 "
-Pop = " "
-Raspbian = " "
-Redhat = " "
-RedHatEnterprise = " "
-RockyLinux = " "
-Redox = "󰀘 "
-Solus = "󰠳 "
-SUSE = " "
-Ubuntu = " "
-Unknown = " "
-Void = " "
-Windows = "󰍲 "
-
-[package]
-symbol = "󰏗 "
-
-[perl]
-symbol = " "
-
-[php]
-symbol = " "
-
-[pijul_channel]
-symbol = " "
+symbol = "▼"
+format = "[$symbol]($style) "
+style = "178"
 
 [python]
 symbol = " "
+format = "([$symbol$virtualenv]($style) )"
+style = "37"
+detect_files = []
+detect_extensions = []
+detect_env_vars = ["VIRTUAL_ENV"]
 
-[rlang]
-symbol = "󰟔 "
+[conda]
+symbol = " "
+format = "[$symbol$environment]($style) "
+style = "37"
 
-[ruby]
-symbol = " "
+[kubernetes]
+disabled = false
+symbol = "󱃾 "
+format = '[$symbol$context( \($namespace\))]($style) '
+style = "134"
+# Starship detects Kubernetes projects or an explicit kubeconfig, not the command being typed.
+detect_files = ["Chart.yaml", "kustomization.yaml", "kustomization.yml", "Kustomization"]
+detect_env_vars = ["KUBECONFIG"]
 
-[rust]
-symbol = "󱘗 "
+[terraform]
+symbol = "󱁢 "
+format = "([$symbol$workspace]($style) )"
+style = "38"
 
-[scala]
-symbol = " "
+[aws]
+symbol = "  "
+format = "([$symbol$profile( $region)]($style) )"
+style = "208"
 
-[swift]
-symbol = " "
+[azure]
+disabled = false
+format = "([$symbol$subscription]($style) )"
+style = "32"
 
-[zig]
-symbol = " "
+[gcloud]
+format = "([$symbol$project]($style) )"
+style = "32"
+detect_env_vars = ["CLOUDSDK_ACTIVE_CONFIG_NAME", "CLOUDSDK_CONFIG", "CLOUDSDK_CORE_PROJECT"]
+
+[nix_shell]
+symbol = " "
+format = "[$symbol$state( $name)]($style) "
+style = "74"
+
+[status]
+disabled = false
+format = "([✘ $signal_name]($style) )"
+pipestatus = true
+pipestatus_format = "[$symbol$pipestatus]($style) "
+pipestatus_segment_format = "[$status]($style)"
+symbol = "✘ "
+success_symbol = "✔ "
+style = "160"
+success_style = "70"
+
+[cmd_duration]
+min_time = 3000
+format = "[$duration]($style) "
+style = "101"
+
+[jobs]
+symbol = ""
+format = "[$symbol]($style) "
+style = "70"
+
+[character]
+success_symbol = "[▶](76)"
+error_symbol = "[▶](196)"
+vimcmd_symbol = "[◀](76)"
