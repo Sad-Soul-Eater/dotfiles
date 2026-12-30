@@ -1,0 +1,49 @@
+[settings]
+experimental = true
+
+[tools]
+# Shell
+atuin = "latest"
+direnv = "latest"
+fzf = "latest"
+zoxide = "latest"
+
+# Files
+"aqua:ayoisaiah/f2" = "latest"
+bat = "latest"
+dust = "latest"
+fd = "latest"
+lsd = "latest"
+ripgrep = "latest"
+sd = "latest"
+yq = "latest"
+jq = "latest"
+
+# Git
+delta = "latest"
+lazygit = "latest"
+
+# Kubernetes
+cilium-cli = "latest"
+k9s = "latest"
+sofka = "latest"
+kubectl = "latest"
+krew = "latest"
+kubecolor = "latest"
+kubeseal = "latest"
+talosctl = "latest"
+
+terraform = "latest"
+terragrunt = "latest"
+opentofu = "latest"
+
+# Python
+uv = "latest"
+
+# System
+topgrade = "latest"
+
+[completions]
+f2 = { files.zsh = "scripts/completions/f2.zsh" }
+lsd = { files.zsh = "autocomplete/_lsd" }
+sd = { files.zsh = "completions/_sd" }

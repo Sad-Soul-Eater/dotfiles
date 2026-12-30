@@ -1,0 +1,4 @@
+[settings]
+self_update.auto = true
+activate_shims = false
+idiomatic_version_file_enable_tools = ["ruby"]

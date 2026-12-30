@@ -62,104 +62,31 @@ zinit light-mode for \
   OMZL::spectrum.zsh \
   OMZL::termsupport.zsh
 
-# Programs
-zinit as'program' depth'1' lucid light-mode for \
-  id-as'fzf' \
-    from'gh-r' \
-    @junegunn/fzf \
-  id-as'zoxide' \
-    from'gh-r' \
-    @ajeetdsouza/zoxide \
-  id-as'f2' \
-    from'gh-r' \
-    mv'scripts/completions/f2.zsh -> _f2' \
-    @ayoisaiah/f2 \
-  id-as'topgrade' \
-    from'gh-r' \
-    @topgrade-rs/topgrade
+# Initialize completions before mise registers its tool-specific loaders.
+zinit depth'1' lucid light-mode for \
+  id-as'zsh-completions' \
+    blockf \
+    atpull'zinit creinstall -q .' \
+    atinit'zicompinit; zicdreplay' \
+    @zsh-users/zsh-completions
 
-# Programs that not working in Termux
-zinit as'program' depth'1' lucid light-mode if'[[ -z "$TERMUX_VERSION" ]]' for \
-  id-as'lsd' \
-    from'gh-r' \
-    mv'lsd*/lsd -> .' \
-    mv'lsd*/*/_lsd -> .' \
-    @lsd-rs/lsd \
-  id-as'atuin' \
-    from'gh-r' \
-    bpick'atuin-(X86_64|aarch64)*.tar.gz' \
-    mv'atuin*/atuin -> atuin' \
-    atclone'./atuin gen-completions --shell zsh > _atuin' \
-    atpull'%atclone' \
-    @atuinsh/atuin \
-  id-as'direnv' \
-    from'gh-r' \
-    mv'direnv* -> direnv' \
-    atclone'chmod +x ./direnv' \
-    atpull'%atclone' \
-    @direnv/direnv \
-  id-as'bat' \
-    from'gh-r' \
-    mv'bat*/bat -> bat' \
-    mv'bat*/autocomplete/bat.zsh -> _bat' \
-    @sharkdp/bat \
-  id-as'fd' \
-    from'gh-r' \
-    mv'fd*/fd -> .' \
-    mv'fd*/*/_fd -> .' \
-    @sharkdp/fd \
-  id-as'delta' \
-    from'gh-r' \
-    mv'delta*/delta -> delta' \
-    atclone'./delta --generate-completion zsh > _delta' \
-    atpull'%atclone' \
-    @dandavison/delta \
-  id-as'ripgrep' \
-    from'gh-r' \
-    mv'ripgrep*/rg -> .' \
-    mv'ripgrep*/*/_rg -> .' \
-    @BurntSushi/ripgrep \
-  id-as'dust' \
-    from'gh-r' \
-    mv'dust*/dust -> dust' \
-    @bootandy/dust \
-  id-as'sd' \
-    from'gh-r' \
-    mv'sd*/sd -> .' \
-    mv'sd*/*/_sd -> .' \
-    @chmln/sd \
-  id-as'lazygit' \
-    from'gh-r' \
-    @jesseduffield/lazygit \
-  id-as'kubecolor' \
-    has'kubectl' \
-    from'gh-r' \
-    atclone'./kubecolor completion zsh | sed "s/kubectl/kubecolor/g" > _kubecolor' \
-    atpull'%atclone' \
-    @kubecolor/kubecolor \
-  id-as'cilium-cli' \
-    has'kubectl' \
-    from'gh-r' \
-    atclone'./cilium completion zsh > _cilium' \
-    atpull'%atclone' \
-    @cilium/cilium-cli \
-  id-as'kubeseal' \
-    has'kubectl' \
-    from'gh-r' \
-    @bitnami/sealed-secrets \
-  id-as'k9s' \
-    has'kubectl' \
-    from'gh-r' \
-    atclone'./k9s completion zsh > _k9s' \
-    atpull'%atclone' \
-    @derailed/k9s \
-  id-as'talosctl' \
-    has'kubectl' \
-    from'gh-r' \
-    mv'talosctl* -> talosctl' \
-    atclone'chmod +x ./talosctl && ./talosctl completion zsh > _talosctl' \
-    atpull'%atclone' \
-    @siderolabs/talos
+_mise_activate() {
+  local cli_config="${XDG_CONFIG_HOME:-$HOME/.config}/mise/conf.d/cli.toml"
+  local stamp="${XDG_CACHE_HOME:-$HOME/.cache}/mise/dotfiles-installed"
+  if [[ -f $cli_config && ( ! -e $stamp || $cli_config -nt $stamp || $cli_config -ot $stamp ) ]]; then
+    # Capture the manifest's mtime before installation so concurrent edits trigger another run.
+    local pending=$stamp.$$
+    mkdir -p "${stamp:h}" && touch -r "$cli_config" "$pending" &&
+      mise install --cd "$HOME" && mv -f "$pending" "$stamp" || rm -f "$pending"
+  fi
+  eval "$(mise activate zsh)"
+}
+
+zinit lucid light-mode nocd for \
+  id-as'mise-activate' \
+    has'mise' \
+    atload'_mise_activate' \
+    @zdharma-continuum/null
 
 # Google Cloud SDK completion
 _ZSHRC_GCLOUD_COMPLETION_FILE="${HOME}/google-cloud-sdk/completion.zsh.inc"
@@ -168,60 +95,53 @@ if [[ -r "$_ZSHRC_GCLOUD_COMPLETION_FILE" ]]; then
   zinit snippet "$_ZSHRC_GCLOUD_COMPLETION_FILE"
 fi
 
-# Dynamic programs init
-typeset -A sys_inits=(
-  [atuin]="atuin init zsh"
-  [direnv]="direnv hook zsh"
-  [fzf]="fzf --zsh"
-  [zoxide]="(zoxide init zsh && echo 'alias cd=z')"
-)
-typeset -A sys_comps=(
-  [uv]="uv generate-shell-completion zsh"
-  [uvx]="uvx --generate-shell-completion zsh"
-)
+# Cache by resolved executable so mise upgrades and downgrades select matching scripts.
+_zsh_init() {
+  local cmd=$1
+  (( $+commands[$cmd] )) || return 0
+  local exe=${commands[$cmd]:A}
+  local dir=${XDG_CACHE_HOME:-$HOME/.cache}/zsh$exe
+  local file=$dir/init.zsh
+  if [[ ! -s $file || $exe -nt $file ]]; then
+    mkdir -p "$dir" || return
+    local tmp=$file.$$
+    command "$@" >| "$tmp" && [[ -s $tmp ]] && mv -f "$tmp" "$file" || {
+      rm -f "$tmp"
+      return 1
+    }
+    zcompile "$file"
+  fi
+  source "$file"
+}
+
+_init_programs() {
+  _zsh_init mise completion zsh
+  _zsh_init fzf --zsh
+  _zsh_init atuin init zsh
+  _zsh_init direnv hook zsh
+
+  if (( $+commands[zoxide] )); then
+    _zsh_init zoxide init zsh && alias cd=z
+  fi
+
+  # kubecolor forwards kubectl's script. Rename its functions on first completion.
+  if (( $+commands[kubectl] && $+commands[kubecolor] )); then
+    _load_kubecolor() {
+      local script
+      script=$(command kubecolor completion zsh) || return
+      eval "${script//kubectl/kubecolor}"
+      _kubecolor "$@"
+    }
+    compdef _load_kubecolor kubecolor
+  fi
+
+  unfunction _mise_activate _zsh_init _init_programs
+}
+
 zinit wait'0a' lucid light-mode for \
   id-as'system-inits' \
-    atinit'
-      local pdir="$(pwd)"
-
-      fpath=("$pdir" $fpath)
-
-      # Handle init scripts
-      for cmd in ${(k)sys_inits}; do
-        if (( $+commands[$cmd] )); then
-          if [[ ! -f "$pdir/${cmd}.init.zsh" ]]; then
-            eval "${sys_inits[$cmd]} >! $pdir/${cmd}.init.zsh"
-            zcompile "$pdir/${cmd}.init.zsh"
-          fi
-          source "$pdir/${cmd}.init.zsh"
-        fi
-      done
-
-      # Handle completions
-      for cmd in ${(k)sys_comps}; do
-        if (( $+commands[$cmd] )); then
-          if [[ ! -f "$pdir/_${cmd}" ]]; then
-            eval "${sys_comps[$cmd]} >! $pdir/_${cmd}"
-          fi
-        fi
-      done
-    ' \
-    atpull'rm -f "$(pwd)"/*.init.zsh "$(pwd)"/*.zwc "$(pwd)"/_* 2>/dev/null || true' \
-    run-atpull \
+    atinit'_init_programs' \
     @zdharma-continuum/null
-
-zinit wait'0a' lucid light-mode nocd for \
-  id-as'mise-activate' \
-    has'mise' \
-    atload'eval "$(mise activate zsh)"' \
-    @zdharma-continuum/null
-
-zinit wait'0a' depth'1' lucid light-mode for \
-  id-as'zsh-completions' \
-    blockf \
-    atpull'zinit creinstall -q .' \
-    atinit'zicompinit; zicdreplay' \
-    @zsh-users/zsh-completions
 
 # Oh My Zsh plugins
 # https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins
@@ -289,7 +209,7 @@ zstyle ':completion:*' rehash true
 
 setopt interactive_comments
 
-# Update everything, then prune dead completion symlinks + rebuild the dump
+# Update Zinit plugins, then prune dead completion symlinks + rebuild the dump
 zup() {
   zinit update --all "$@"
   zinit cclear            # remove stray/broken completion symlinks
