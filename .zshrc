@@ -33,7 +33,7 @@ for prompt_config in "$HOME/.zsh/powerlevel10k-generated.zsh" "$HOME/.zsh/powerl
   if [[ -r "$prompt_config" ]]; then
     zinit snippet "$prompt_config"
   else
-    zinit snippet "https://github.com/Sad-Soul-Eater/dotfiles/raw/master/.zsh/$prompt_config"
+    zinit snippet "https://raw.githubusercontent.com/Sad-Soul-Eater/dotfiles/master/.zsh/${prompt_config:t}"
   fi
 done
 
