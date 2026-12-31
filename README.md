@@ -65,10 +65,9 @@
 On first Zsh startup:
 
 - Zinit clones itself to `~/.zinit/zinit.git` and installs configured plugins.
-- `mise install --cd "$HOME"` installs all CLI tools declared in `.config/mise/conf.d/cli.toml`. Subsequent shells skip
-  installation until that file's modification time changes.
-- Tool init and completion scripts (see `_init_programs` in [`.zshrc`](.zshrc)) are cached and byte-compiled
-  (`zcompile`) per resolved binary path under `~/.cache/zsh/`.
+- Zsh runs `mise install` in `$HOME` and installs mise tools.
+- Zsh generates static tool init and completion scripts (see `_init_programs` in [`.zshrc`](.zshrc))
+  and caches them per resolved binary path under `~/.cache/zsh/`.
 
 ## Managed CLI Tools
 
@@ -116,7 +115,7 @@ cp .zsh/secrets-example.zsh ~/.zsh/secrets.zsh
 ### Adding or changing CLI tools
 
 Edit [`.config/mise/conf.d/cli.toml`](.config/mise/conf.d/cli.toml) and start a new Zsh shell. `.zshrc` compares the
-manifest's mtime against `~/.cache/mise/dotfiles-installed` and automatically runs `mise install --cd "$HOME"` when it
+manifest's mtime against `~/.cache/mise/dotfiles-installed` and automatically runs `mise install` in `$HOME` when it
 changes.
 
 ### Prompt

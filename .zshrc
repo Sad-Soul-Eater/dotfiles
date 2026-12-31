@@ -1,5 +1,10 @@
 #!/usr/bin/env zsh
 
+# Keep initialization that requires console input above this block.
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
 ZINIT_HOME="${HOME}/.zinit/zinit.git"
 [ ! -d $ZINIT_HOME ] && mkdir -p "$(dirname $ZINIT_HOME)"
 [ ! -d $ZINIT_HOME/.git ] && git clone --depth 1 --single-branch 'https://github.com/zdharma-continuum/zinit.git' "$ZINIT_HOME"
@@ -39,6 +44,8 @@ for prompt_config in "$HOME/.zsh/powerlevel10k-generated.zsh" "$HOME/.zsh/powerl
     zinit snippet "https://raw.githubusercontent.com/Sad-Soul-Eater/dotfiles/master/.zsh/${prompt_config:t}"
   fi
 done
+# Keep startup output (e.g. mise errors) without an extra Powerlevel10k warning.
+typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
 
 # Match Powerlevel10k's prebuilt daemon pin in gitstatus/install.info.
 zinit lucid light-mode from'gh-r' ver'v1.5.4' bpick'gitstatusd-*.tar.gz' as'null' for \
@@ -74,15 +81,23 @@ zinit depth'1' lucid light-mode for \
     @zsh-users/zsh-completions
 
 _mise_activate() {
-  local cli_config="${XDG_CONFIG_HOME:-$HOME/.config}/mise/conf.d/cli.toml"
-  local stamp="${XDG_CACHE_HOME:-$HOME/.cache}/mise/dotfiles-installed"
-  if [[ -f $cli_config && ( ! -e $stamp || $cli_config -nt $stamp || $cli_config -ot $stamp ) ]]; then
-    # Capture the manifest's mtime before installation so concurrent edits trigger another run.
-    local pending=$stamp.$$
-    mkdir -p "${stamp:h}" && touch -r "$cli_config" "$pending" &&
-      mise install --cd "$HOME" && mv -f "$pending" "$stamp" || rm -f "$pending"
-  fi
-  eval "$(mise activate zsh)"
+  # Load global tools first. Returning to the project runs mise's chpwd hook.
+  setopt localoptions pushdsilent nopushdignoredups
+  local start=$PWD OLDPWD=$OLDPWD
+  [[ $start == $HOME ]] || builtin pushd -q -- "$HOME" || return 1
+  {
+    local cli_config="${XDG_CONFIG_HOME:-$HOME/.config}/mise/conf.d/cli.toml"
+    local stamp="${XDG_CACHE_HOME:-$HOME/.cache}/mise/dotfiles-installed"
+    if [[ -f $cli_config && ( ! -e $stamp || $cli_config -nt $stamp || $cli_config -ot $stamp ) ]]; then
+      # Capture the manifest's mtime before installation so concurrent edits trigger another run.
+      local pending=$stamp.$$
+      mkdir -p "${stamp:h}" && touch -r "$cli_config" "$pending" &&
+        mise install && mv -f "$pending" "$stamp" || rm -f "$pending"
+    fi
+    eval "$(mise activate zsh)"
+  } always {
+    [[ $start == $HOME ]] || builtin popd
+  }
 }
 
 zinit lucid light-mode nocd as'null' for \
@@ -110,7 +125,7 @@ _zsh_cache() {
   if [[ ! -s $file || $exe -nt $file || $_ZSHRC_FILE -nt $file ]]; then
     mkdir -p "$dir" || return
     local tmp=$file.$$
-    command "$@" >| "$tmp" && [[ -s $tmp ]] && mv -f "$tmp" "$file" || {
+    (builtin cd -q -- "$HOME" && command "$@") >| "$tmp" && [[ -s $tmp ]] && mv -f "$tmp" "$file" || {
       rm -f "$tmp"
       return 1
     }
@@ -199,6 +214,7 @@ zinit wait'0b' lucid light-mode for \
 
 zinit depth'1' wait'0b' lucid light-mode for \
   id-as'fzf-tab' \
+    has'fzf' \
     @Aloxaf/fzf-tab
 
 zinit depth'1' wait'0c' lucid light-mode for \
